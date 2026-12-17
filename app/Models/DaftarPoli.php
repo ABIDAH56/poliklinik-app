@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class DaftarPoli extends Model
@@ -14,6 +15,13 @@ class DaftarPoli extends Model
         'keluhan',
         'no_antrian'
     ];
+
+    // Tanggal pendaftaran (created_at) untuk ditampilkan (WIB). Nilai di database tidak diubah.
+    public function getTglDaftarLokalAttribute(): Carbon
+    {
+        return Carbon::parse($this->attributes['created_at'], config('app.timezone'))
+            ->setTimezone(config('app.display_timezone'));
+    }
 
     public function pasien()
     {

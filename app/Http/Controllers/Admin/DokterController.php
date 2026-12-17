@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\DokterExport;
 use App\Http\Controllers\Controller;
 use App\Models\Poli;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DokterController extends Controller
 {
@@ -117,5 +120,29 @@ class DokterController extends Controller
 
         return redirect()->route('dokter.index')
             ->with('success', 'Data Dokter Berhasil dihapus');
+    }
+
+    // ── Export ──────────────────────────────────────────────
+    // Data diambil langsung dari database setiap kali diunduh (query yang sama untuk Excel dan PDF).
+
+    public function exportExcel()
+    {
+        return Excel::download(new DokterExport, 'data-dokter-' . $this->waktuExport() . '.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        $dokters = (new DokterExport)->query()->get();
+        $dicetak = now()->setTimezone(config('app.display_timezone'))->format('d/m/Y H:i') . ' WIB';
+
+        return Pdf::loadView('admin.dokter.pdf', compact('dokters', 'dicetak'))
+            ->setPaper('a4', 'landscape')
+            ->setOption('isFontSubsettingEnabled', true) // hanya huruf yang dipakai yang disematkan (file kecil)
+            ->download('data-dokter-' . $this->waktuExport() . '.pdf');
+    }
+
+    private function waktuExport(): string
+    {
+        return now()->setTimezone(config('app.display_timezone'))->format('Ymd-His');
     }
 }

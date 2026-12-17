@@ -14,7 +14,7 @@
             @endif
                         <tr>
                             <td>{{ $jadwal->dokter->poli->nama_poli ?? '-' }}</td>
-                            <td>Dr. {{ $jadwal->dokter->nama }}</td>
+                            <td>{{ $jadwal->dokter->nama }}</td>
                             <td>{{ $jadwal->hari }}</td>
                             <td>{{ substr($jadwal->jam_mulai, 0, 5) }} - {{ substr($jadwal->jam_selesai, 0, 5) }}</td>
                         </tr>
