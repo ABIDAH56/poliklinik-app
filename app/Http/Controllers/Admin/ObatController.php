@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ObatExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ObatRequest;
 use App\Models\Obat;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ObatController extends Controller
 {
@@ -141,5 +144,29 @@ class ObatController extends Controller
         return redirect()->route('obat.index')
             ->with('message', "Stok {$obat->nama_obat} berhasil dikurangi sebanyak {$request->jumlah}")
             ->with('type', 'success');
+    }
+
+    // ── Export ──────────────────────────────────────────────
+    // Data diambil langsung dari database setiap kali diunduh (query yang sama untuk Excel dan PDF).
+
+    public function exportExcel()
+    {
+        return Excel::download(new ObatExport, 'data-obat-' . $this->waktuExport() . '.xlsx');
+    }
+
+    public function exportPdf()
+    {
+        $obats = (new ObatExport)->query()->get();
+        $dicetak = now()->setTimezone(config('app.display_timezone'))->format('d/m/Y H:i') . ' WIB';
+
+        return Pdf::loadView('admin.obat.pdf', compact('obats', 'dicetak'))
+            ->setPaper('a4', 'portrait')
+            ->setOption('isFontSubsettingEnabled', true) // hanya huruf yang dipakai yang disematkan (file kecil)
+            ->download('data-obat-' . $this->waktuExport() . '.pdf');
+    }
+
+    private function waktuExport(): string
+    {
+        return now()->setTimezone(config('app.display_timezone'))->format('Ymd-His');
     }
 }

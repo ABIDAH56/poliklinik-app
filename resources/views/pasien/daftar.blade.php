@@ -72,7 +72,7 @@
                                 <option value="{{ $jadwal->id }}" data-poli="{{ $jadwal->dokter->id_poli }}">
                                     {{ $jadwal->hari }}
                                     {{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}
-                                    Dr. {{ $jadwal->dokter->nama ?? '--' }}
+                                    {{ $jadwal->dokter->nama ?? '--' }}
                                 </option>
                                 @endforeach
 
