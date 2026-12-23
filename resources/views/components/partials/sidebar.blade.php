@@ -1,3 +1,7 @@
+@php
+// Halaman Profile dipakai semua role, jadi menunya mengikuti role pengguna, bukan URL.
+$profileRole = request()->routeIs('profile.*') ? auth()->user()->role : null;
+@endphp
 <aside class="w-full bg-transparent text-slate-300 flex flex-col min-h-screen">
 
     {{-- ================= BRAND ================= --}}
@@ -10,17 +14,17 @@
                     Poliklinik
                 </div>
 
-                @if(request()->is('admin*'))
+                @if(request()->is('admin*') || $profileRole === 'admin')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-indigo-400/20 text-indigo-300 border border-indigo-400/30 px-2 py-0.5 rounded-md">
                     Admin
                 </span>
-                @elseif(request()->is('dokter*'))
+                @elseif(request()->is('dokter*') || $profileRole === 'dokter')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-purple-400/20 text-purple-300 border border-purple-400/30 px-2 py-0.5 rounded-md">
                     Dokter
                 </span>
-                @elseif(request()->is('pasien*'))
+                @elseif(request()->is('pasien*') || $profileRole === 'pasien')
                 <span
                     class="text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-md">
                     Pasien
@@ -43,7 +47,7 @@
 
         {{-- ================= ADMIN ================= --}}
       
-        @if(request()->is('admin*') || request()->is('/')) 
+        @if(request()->is('admin*') || request()->is('/') || $profileRole === 'admin') 
 
         <p class="text-xs font-bold uppercase tracking-widest text-indigo-400 px-3 mb-3">
         Menu Admin
@@ -80,7 +84,7 @@
 
 
         {{-- ================= PASIEN ================= --}}
-        @if(request()->is('pasien*'))
+        @if(request()->is('pasien*') || $profileRole === 'pasien')
 
         <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
             Menu Pasien
@@ -109,7 +113,7 @@
 
 
 {{-- ================ DOKTER ================ --}}
-@if(request()->is('dokter*'))
+@if(request()->is('dokter*') || $profileRole === 'dokter')
 
 <p class="text-xs uppercase tracking-widest text-indigo-400 px-3 mb-3 mt-6">
     Menu Dokter
@@ -144,6 +148,17 @@
 </div>
 
 @endif
+
+{{-- ================ AKUN (semua role) ================ --}}
+@auth
+<div class="space-y-1 mt-6">
+    <a href="{{ route('profile.edit') }}"
+        class="{{ $baseLink }} {{ request()->routeIs('profile.*') ? $active : $inactive }}">
+        <i class="fas fa-user-gear w-4 text-center"></i>
+        Profile
+    </a>
+</div>
+@endauth
 
     </div>
 
